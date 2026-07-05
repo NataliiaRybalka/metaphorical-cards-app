@@ -14,6 +14,7 @@ import notifee, { EventType } from '@notifee/react-native';
 import 'react-native-reanimated';
 
 import RootNavigator from '@/navigation/RootNavigator';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { setupDailyCardNotifications } from '@/services/notifications';
 import { describeCard, pickDailyCard } from '@/services/dailyCard';
@@ -25,15 +26,14 @@ async function navigateToTodaysCard() {
 	const card = pickDailyCard();
 	const language = (await AsyncStorage.getItem('language')) || 'en';
 	const description = describeCard(card, language);
-	const tab = card.deck === 'fulcrum' ? 'explore' : 'index';
 
 	if (!navigationRef.isReady()) {
 		setTimeout(navigateToTodaysCard, 100);
 		return;
 	}
-	(navigationRef.navigate as (...a: unknown[]) => void)('Tabs', {
-		screen: tab,
-		params: { dailyCard: { fileName: card.fileName, description } },
+	(navigationRef.navigate as (...a: unknown[]) => void)(card.deck, {
+		deckId: card.deck,
+		dailyCard: { fileName: card.fileName, description },
 	});
 }
 
@@ -70,7 +70,9 @@ export default function App() {
 					theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
 					onReady={() => BootSplash.hide({ fade: true })}
 				>
-					<RootNavigator />
+					<LanguageProvider>
+						<RootNavigator />
+					</LanguageProvider>
 				</NavigationContainer>
 			</SafeAreaProvider>
 		</GestureHandlerRootView>
