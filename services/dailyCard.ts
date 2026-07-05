@@ -1,30 +1,18 @@
-import Fulcrum from '@/storage/fulcrum/fulcrum.json';
-import InternalCompass from '@/storage/internalCompass/internalCompass.json';
+import { DECKS, DeckId, describeFile, pickRandomFileName } from '@/storage/decks';
 
-export type DeckId = 'fulcrum' | 'internalCompass';
+export type { DeckId };
 
 export type DailyCard = {
 	deck: DeckId;
 	fileName: string;
 };
 
-const DECK_SIZES: Record<DeckId, number> = {
-	fulcrum: 60,
-	internalCompass: 59,
-};
-
 export function pickDailyCard(): DailyCard {
-	const decks: DeckId[] = ['fulcrum', 'internalCompass'];
-	const deck = decks[Math.floor(Math.random() * decks.length)];
-	const index = Math.floor(Math.random() * DECK_SIZES[deck]) + 1;
-	return {
-		deck,
-		fileName: `${deck}_${index}.jpg`,
-	};
+	const deck = DECKS[Math.floor(Math.random() * DECKS.length)].id;
+	const fileName = pickRandomFileName(deck);
+	return { deck, fileName };
 }
 
 export function describeCard(card: DailyCard, language: string): string {
-	const deckJson: Record<string, Record<string, string>> =
-		card.deck === 'fulcrum' ? (Fulcrum as any) : (InternalCompass as any);
-	return deckJson[card.fileName]?.[language] ?? '';
+	return describeFile(card.deck, card.fileName, language);
 }

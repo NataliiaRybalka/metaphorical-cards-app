@@ -21,6 +21,7 @@ export default function Answer({ answer }: Props) {
     const screenHeight = useWindowDimensions().height;
     const imageHeight = screenHeight < 1000 ? '80%' : '90%';
 
+    const hasText = !!answer.description;
     const splitedAnswer = answer.description.split("'");
     const title = splitedAnswer[1];
     const description = splitedAnswer[2];
@@ -42,6 +43,18 @@ export default function Answer({ answer }: Props) {
             ]),
         ]).start();
     }, []);
+
+    if (!hasText) {
+        return (
+            <ScrollView>
+                <Animated.View style={{ flex: 1, height: screenHeight, opacity: fadeAnim, transform: [{ scale: scaleAnim }] }}>
+                    <ThemedView style={[styles.flipCard, { paddingTop: 50 }]}>
+                        <Image source={cardsPaths[answer.fileName]} resizeMode="contain" style={[{ height: imageHeight }, styles.image]} />
+                    </ThemedView>
+                </Animated.View>
+            </ScrollView>
+        );
+    }
 
     return (
         <ScrollView>
@@ -72,7 +85,8 @@ export default function Answer({ answer }: Props) {
 
 const styles = StyleSheet.create({
     title: {
-		padding: 10,
+		paddingTop: 30,
+        paddingBottom: 10,
 		textAlign: 'center',
 		fontSize: 30,
     },

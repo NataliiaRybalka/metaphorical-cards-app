@@ -10,17 +10,14 @@ import {
 	applyNotificationSettings,
 	getNotificationSettings,
 } from '@/services/notifications';
+import { useLanguage } from '@/contexts/LanguageContext';
 import i18n from '@/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-type Props = {
-	language: string;
-	setLanguage: (language: string) => void;
-};
-
-export default function SettingsScreen({ language, setLanguage }: Props) {
+export default function SettingsScreen() {
 	const { t } = useTranslation();
+	const { language, setLanguage } = useLanguage();
 
 	const [enabled, setEnabled] = useState(true);
 	const [hour, setHour] = useState('10');
