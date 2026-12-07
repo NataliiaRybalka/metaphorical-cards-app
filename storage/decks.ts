@@ -3,7 +3,7 @@ import InternalCompass from '@/storage/internalCompass/internalCompass.json';
 import HarmonyOfSoul from '@/storage/harmonyOfSoul/harmonyOfSoul.json';
 import { cardsPaths } from '@/storage/cards_paths';
 
-export type DeckId = 'internalCompass' | 'fulcrum' | 'harmonyOfSoul' | 'innerResource';
+export type DeckId = 'internalCompass' | 'fulcrum' | 'harmonyOfSoul' | 'innerResource' | 'artWays';
 
 export type Deck = {
 	id: DeckId;
@@ -37,6 +37,12 @@ export const DECKS: Deck[] = [
 	{
 		id: 'innerResource',
 		titleKey: 'Inner resource',
+		descriptionKey: null,
+		json: null,
+	},
+	{
+		id: 'artWays',
+		titleKey: 'Art ways',
 		descriptionKey: null,
 		json: null,
 	},
