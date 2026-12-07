@@ -1,5 +1,5 @@
 import { PropsWithChildren, useRef, useEffect } from 'react';
-import { StyleSheet, ScrollView, Image, useWindowDimensions, Animated } from 'react-native';
+import { StyleSheet, ScrollView, Image, ImageStyle, useWindowDimensions, Animated } from 'react-native';
 import FlipCard from 'react-native-flip-card';
 import { useTranslation } from 'react-i18next';
 
@@ -18,8 +18,15 @@ export default function Answer({ answer }: Props) {
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const scaleAnim = useRef(new Animated.Value(0.8)).current;
 
-    const screenHeight = useWindowDimensions().height;
+    const { height: screenHeight, width: screenWidth } = useWindowDimensions();
     const imageHeight = screenHeight < 1000 ? '80%' : '90%';
+    const isSquareImage = answer.fileName.includes('artWays');
+    // Квадратні карти: рамка зображення = самому зображенню, без порожнього прямокутника навколо.
+    // Сторона — не більша за ту висоту, що мають інші карти, і за ширину екрана мінус padding (2 × 10).
+    const squareSize = Math.min(screenWidth - 20, screenHeight * (screenHeight < 1000 ? 0.8 : 0.9));
+    const imageSizeStyle: ImageStyle = isSquareImage
+        ? { width: squareSize, height: squareSize, alignSelf: 'center' }
+        : { height: imageHeight };
 
     const hasText = !!answer.description;
     const splitedAnswer = answer.description.split("'");
@@ -49,7 +56,7 @@ export default function Answer({ answer }: Props) {
             <ScrollView>
                 <Animated.View style={{ flex: 1, height: screenHeight, opacity: fadeAnim, transform: [{ scale: scaleAnim }] }}>
                     <ThemedView style={[styles.flipCard, { paddingTop: 50 }]}>
-                        <Image source={cardsPaths[answer.fileName]} resizeMode="contain" style={[{ height: imageHeight }, styles.image]} />
+                        <Image source={cardsPaths[answer.fileName]} resizeMode="contain" style={[styles.image, imageSizeStyle]} />
                     </ThemedView>
                 </Animated.View>
             </ScrollView>
@@ -65,7 +72,7 @@ export default function Answer({ answer }: Props) {
             <Animated.View style={{ flex: 1, height: screenHeight, opacity: fadeAnim, transform: [{ scale: scaleAnim }] }}>
                 <FlipCard flipHorizontal flipVertical={false} style={styles.flipCard}>
                     <ThemedView>
-                        <Image source={cardsPaths[answer.fileName]} style={[{ height: imageHeight }, styles.image]} />
+                        <Image source={cardsPaths[answer.fileName]} style={[styles.image, imageSizeStyle]} />
                         <ThemedText style={styles.disclaimer}>
                             {t('Click on the image to read the meaning')}
                         </ThemedText>
